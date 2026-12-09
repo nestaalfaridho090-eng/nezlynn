@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Converter Satuan dan Mata Uang</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #dbeafe, #e0e7ff);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #0002;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        p {
+            text-align: center;
+            color: #555;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        select, input, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .hasil {
+            background: #eff6ff;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Unit Converter</h1>
+    <p>Konversi Satuan dan Mata Uang</p>
+
+    <label>Pilih Kategori</label>
+    <select id="kategori" onchange="ubahKategori()">
+        <option value="panjang">Panjang</option>
+        <option value="berat">Berat</option>
+        <option value="suhu">Suhu</option>
+        <option value="uang">Mata Uang</option>
+    </select>
+
+    <label>Masukkan Nilai</label>
+    <input type="number" id="nilai"
+        placeholder="Masukkan angka">
+
+    <label>Dari</label>
+    <select id="dari"></select>
+
+    <label>Ke</label>
+    <select id="ke"></select>
+
+    <button onclick="konversi()">Konversi Sekarang</button>
+
+    <div class="hasil" id="hasil">
+        Hasil akan muncul di sini
+    </div>
+
+</div>
+
+<script>
+
+const satuan = {
+    panjang: {
+        Meter: 1,
+        Kilometer: 1000,
+        Centimeter: 0.01,
+        Milimeter: 0.001
+    },
+
+    berat: {
+        Kilogram: 1,
+        Gram: 0.001,
+        Miligram: 0.000001,
+        Ton: 1000
+    },
+
+    suhu: [
+        "Celsius",
+        "Fahrenheit",
+        "Kelvin"
+    ],
+
+    uang: {
+        Rupiah: 1,
+        Dollar: 16000,
+        Euro: 17500,
+        Yen: 110
+    }
+};
+
+function ubahKategori() {
+    let kategori =
+        document.getElementById("kategori").value;
+
+    let dari = document.getElementById("dari");
+    let ke = document.getElementById("ke");
+
+    dari.innerHTML = "";
+    ke.innerHTML = "";
+
+    let daftar = satuan[kategori];
+
+    if (kategori === "suhu") {
+        daftar.forEach(item => {
+            dari.add(new Option(item, item));
+            ke.add(new Option(item, item));
+        });
+    } else {
+        Object.keys(daftar).forEach(item => {
+            dari.add(new Option(item, item));
+            ke.add(new Option(item, item));
+        });
+    }
+}
+
+function konversi() {
+    let kategori =
+        document.getElementById("kategori").value;
+
+    let nilai = parseFloat(
+        document.getElementById("nilai").value
+    );
+
+    let dari = document.getElementById("dari").value;
+    let ke = document.getElementById("ke").value;
+
+    let hasil;
+
+    if (isNaN(nilai)) {
+        document.getElementById("hasil").innerHTML =
+            "Masukkan angka terlebih dahulu!";
+        return;
+    }
+
+    if (kategori === "suhu") {
+
+        let celsius;
+
+        if (dari === "Celsius") {
+            celsius = nilai;
+        } else if (dari === "Fahrenheit") {
+            celsius = (nilai - 32) * 5 / 9;
+        } else {
+            celsius = nilai - 273.15;
+        }
+
+        if (ke === "Celsius") {
+            hasil = celsius;
+        } else if (ke === "Fahrenheit") {
+            hasil = (celsius * 9 / 5) + 32;
+        } else {
+            hasil = celsius + 273.15;
+        }
+
+    } else {
+
+        let faktor = satuan[kategori];
+
+        let nilaiDasar = nilai * faktor[dari];
+
+        hasil = nilaiDasar / faktor[ke];
+    }
+
+    document.getElementById("hasil").innerHTML =
+        "Hasil: " + hasil.toLocaleString("id-ID", {
+            maximumFractionDigits: 6
+        }) + " " + ke;
+}
+
+ubahKategori();
+
+</script>
+
+</body>
+</html>
